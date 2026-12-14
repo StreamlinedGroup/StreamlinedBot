@@ -44,6 +44,8 @@ app.get('/', (_req, res) => {
 
 client.once('clientReady', () => {
     console.log(`Logged in as ${client.user.tag}!`)
+	// Cache all members so guildMemberUpdate has the old role state to compare against
+	client.guilds.cache.forEach(guild => guild.members.fetch().catch(console.error))
 });
 
 client.on('interactionCreate', async interaction => {
@@ -112,6 +114,26 @@ client.on('threadCreate', async thread => {
 		}
 	}
 });
+
+const PROTECTED_ROLE_NAME = 'Alpha Player'
+
+client.on('guildMemberUpdate', async (oldMember, newMember) => {
+	const role = newMember.guild.roles.cache.find(r => r.name === PROTECTED_ROLE_NAME)
+	if (!role) return
+
+	if (!oldMember.roles.cache.has(role.id) || newMember.roles.cache.has(role.id)) return
+
+	try {
+		await newMember.roles.add(role, 'Re-adding role removed by Bloxlink')
+	} catch (error) {
+		console.error(`Failed to re-add ${PROTECTED_ROLE_NAME} to ${newMember.user.tag}:`, error)
+		return
+	}
+
+	const channel = newMember.guild.channels.cache.find(c => c.name === 'botcommands' && c.isTextBased())
+	if (channel)
+		channel.send(`${newMember} Oops bloxlink removed your role, I added it back!`).catch(() => {})
+})
 
 client.login(process.env.DISCORD_TOKEN);
 connection.connect()
