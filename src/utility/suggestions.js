@@ -1,6 +1,7 @@
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, PermissionFlagsBits, MessageFlags } = require('discord.js')
 const suggestionHandler = require('../database/suggestionHandler.js')
 const { classify } = require('./trainFilter.js')
+const roadmap = require('./roadmap.js')
 
 const FORUM_NAME = 'suggestions'
 const BANNED_ROLE_NAME = 'Suggestions Banned'
@@ -92,9 +93,9 @@ exports.checkThread = async (thread, isEdit = false) => {
     if (!isSuggestionThread(thread)) return false
     const { guild } = thread
     const owner = await guild.members.fetch(thread.ownerId).catch(() => null)
-    if (owner?.permissions.has(PermissionFlagsBits.ModerateMembers)) return false
+    const exempt = owner?.permissions.has(PermissionFlagsBits.ModerateMembers)
 
-    if (!isEdit && await suggestionHandler.hasActiveBan(thread.ownerId, guild.id)) {
+    if (!exempt && !isEdit && await suggestionHandler.hasActiveBan(thread.ownerId, guild.id)) {
         // the role is normally enough, this catches members who left and rejoined to lose it
         await thread.delete('Author is banned from suggestions')
         await setBanRole(guild, thread.ownerId, true, 'Re-applying suggestion ban')
@@ -103,7 +104,16 @@ exports.checkThread = async (thread, isEdit = false) => {
     }
 
     const starter = await thread.fetchStarterMessage().catch(() => null)
-    const verdict = classify(thread.name, starter?.content ?? '', await suggestionHandler.listTerms(guild.id))
+    const body = starter?.content ?? ''
+    const verdict = exempt ? null : classify(thread.name, body, await suggestionHandler.listTerms(guild.id))
+    if (verdict) {
+        // a loco that is already on the roadmap gets pointed there instead of removed
+        const planned = await roadmap.findMatches(`${thread.name}\n${body}`, { vehiclesOnly: true })
+        if (planned.length) {
+            if (!isEdit) await roadmap.reply(thread, planned)
+            return false
+        }
+    }
     if (verdict === 'block') {
         const embed = postEmbed(thread, starter?.content).setColor('#FF470F').setAuthor({ name: 'Train suggestion removed automatically' })
         await exports.removeTrainPost(thread, starter)
@@ -116,6 +126,7 @@ exports.checkThread = async (thread, isEdit = false) => {
             button('suggestion_delete_strike', 'Remove + strike', ButtonStyle.Danger),
             button('suggestion_ignore', 'Ignore', ButtonStyle.Secondary),
         ])
+    if (!isEdit) await roadmap.reply(thread, await roadmap.findMatches(thread.name))
     return false
 }
 

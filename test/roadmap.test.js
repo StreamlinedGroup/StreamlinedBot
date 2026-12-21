@@ -8,6 +8,7 @@ const board = {
         { id: 'l2', name: 'Added', closed: false },
         { id: 'l3', name: 'Information', closed: false },
         { id: 'l4', name: 'Ideas', closed: true },
+        { id: 'l5', name: 'Vehicles', closed: false },
     ],
     cards: [
         { id: 'c1', idList: 'l1', name: 'Bigger servers', shortUrl: 'u1', closed: false },
@@ -17,15 +18,38 @@ const board = {
         { id: 'c5', idList: 'l4', name: 'Weather', shortUrl: 'u5', closed: false },
         { id: 'c6', idList: 'l1', name: 'Clock', shortUrl: 'u6', closed: true },
         { id: 'c7', idList: 'l1', name: 'General improvements', shortUrl: 'u7', closed: false },
+        { id: 'c8', idList: 'l5', name: 'Locomotives', shortUrl: 'u8', closed: false },
     ],
     checklists: [
         { idCard: 'c2', checkItems: [{ name: 'Colorblind mode', state: 'incomplete' }, { name: 'Keybinds', state: 'complete' }] },
+        { idCard: 'c8', checkItems: [
+            { name: 'NS 3300 - J15 sounds', state: 'complete' },
+            { name: 'BR 50 (NS 4901-4906)', state: 'incomplete' },
+            { name: 'SM 51-52 "Grote Zweden"', state: 'incomplete' },
+            { name: 'NS Cl 1001-68 (SS ?)', state: 'incomplete' },
+            { name: 'NS 3800 (streamlined)', state: 'incomplete' },
+            { name: 'ON 30', state: 'incomplete' },
+        ] },
     ],
 }
 const entries = parseBoard(board)
 
 test('only open cards in roadmap lists are used, generic names are dropped', () => {
-    assert.deepStrictEqual(entries.map(e => e.name).sort(), ['Bigger servers', 'Colorblind mode', 'Keybinds', 'Phone support', 'Settings'])
+    assert.deepStrictEqual(entries.filter(e => !e.vehicle).map(e => e.name).sort(), ['Bigger servers', 'Colorblind mode', 'Keybinds', 'Phone support', 'Settings'])
+})
+
+test('vehicles match on any of their names, not on their category card', () => {
+    const vehicle = text => match(text, entries.filter(e => e.vehicle)).map(e => e.name)
+    assert.deepStrictEqual(vehicle('Add the NS 3300'), ['NS 3300'])
+    assert.deepStrictEqual(vehicle('Can you add\nthe BR 50 please'), ['BR 50 (NS 4901-4906)'])
+    assert.deepStrictEqual(vehicle('NS 4901-4906'), ['BR 50 (NS 4901-4906)'])
+    assert.deepStrictEqual(vehicle('Grote Zweden when'), ['SM 51-52 "Grote Zweden"'])
+    assert.deepStrictEqual(vehicle('New locomotives'), [])
+    assert.deepStrictEqual(vehicle('Add the SS 13'), []) // the lone "SS" alias is too short to count
+    assert.deepStrictEqual(vehicle('Add the Big Boy'), [])
+    assert.deepStrictEqual(vehicle('Streamlined needs a new train'), []) // "(streamlined)" is a description, not a name
+    assert.deepStrictEqual(vehicle('Trains with 30 wagons'), [])
+    assert.deepStrictEqual(vehicle('NS 3800 please'), ['NS 3800 (streamlined)'])
 })
 
 test('matches titles that contain every meaningful word', () => {
