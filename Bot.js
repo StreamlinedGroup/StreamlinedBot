@@ -3,6 +3,7 @@ const path = require('node:path');
 const { Client, Collection, GatewayIntentBits, MessageFlags } = require('discord.js');
 const connection = require('./src/database/connection.js')
 const suggestions = require('./src/utility/suggestions.js')
+const roadmap = require('./src/utility/roadmap.js')
 require('dotenv').config();
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMessages, GatewayIntentBits.GuildMembers] });
@@ -105,6 +106,7 @@ client.on('threadCreate', async (thread, newlyCreated) => {
 	} catch (error) {
 		console.error('Suggestion check failed:', error)
 	}
+	roadmap.replyIfOnRoadmap(thread).catch(console.error)
 	const suggestionMessage = await thread.fetchStarterMessage().catch(() => null);
 	if (suggestionMessage) {
 		suggestionMessage.react('<:upvote:1074049963123822592>').catch(() => {});
