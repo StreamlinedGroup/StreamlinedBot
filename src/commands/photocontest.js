@@ -66,6 +66,10 @@ module.exports = {
                 }
 
                 const attachment = interaction.options.getAttachment('attachment')
+                if (attachment.size > 10 * 1024 * 1024) {
+                    await interaction.editReply('Your picture is too large, the maximum size is 10 MB.')
+                    return
+                }
                 if (attachment.contentType.endsWith('png') || attachment.contentType.endsWith('jpeg') || attachment.contentType.endsWith('jpg') || attachment.contentType.endsWith('webp')) {
                     let lastSubmission = await photocontestHandler.getMessage(interaction.user.id, interaction.guild.id).catch(err => {
                         interaction.editReply('Experienced error while checking submission validity, please try again')

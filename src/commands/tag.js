@@ -1,9 +1,10 @@
-const { SlashCommandBuilder, MessageFlags } = require('discord.js');
+const { SlashCommandBuilder, MessageFlags, InteractionContextType } = require('discord.js');
 
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('tag')
         .setDescription('Apply tag to forum channel')
+        .setContexts(InteractionContextType.Guild)
         .addStringOption(option =>
 			option.setName('tag')
 				.setDescription('The applied tag')

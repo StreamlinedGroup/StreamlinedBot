@@ -20,7 +20,8 @@ module.exports = {
         const response = await deletereason.execute(interaction);
 
         const collector = response.createMessageComponentCollector({
-            componentType: ComponentType.StringSelect, 
+            componentType: ComponentType.StringSelect,
+            time: 60_000,
         }); // create select menu collector
         collector.on("collect", async (selectionInteraction) => {
             await selectionInteraction.deferReply({ flags: MessageFlags.Ephemeral })

@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js')
+const { SlashCommandBuilder, PermissionFlagsBits, InteractionContextType } = require('discord.js')
 
 const CARD_LIST_ID = process.env.TRELLO_DATA_ERASURE_LIST_ID // Trello list ID for data erasure requests, for now hardcoded
 
@@ -20,6 +20,7 @@ module.exports = {
         .setName('adddataerasure')
         .setDescription('Add data erasure request for a member')
         .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+        .setContexts(InteractionContextType.Guild)
         .addIntegerOption(option => option.setName('userid').setDescription('Roblox User ID').setRequired(true)),
     async execute(interaction) {
         const userID = interaction.options.getInteger('userid')

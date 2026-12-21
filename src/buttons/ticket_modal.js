@@ -2,6 +2,8 @@ const { ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder,
 const { REASONS, findOpenTicket } = require('./ticket_moderation.js')
 
 const MOD_ROLE_NAME = 'Moderator'
+// Max upload size
+const MAX_FILE_SIZE = 10 * 1024 * 1024
 
 async function nextTicketNumber(channel) {
     const threads = [...(await channel.threads.fetchActive()).threads.values()]
@@ -60,9 +62,12 @@ module.exports = {
             allowedMentions: { users: [interaction.user.id], roles: modRole ? [modRole.id] : [] },
         })
         
-        if (evidence?.size)
-            await thread.send({ content: 'Evidence:', files: evidence.map(file => file.url) }).catch(() =>
+        const files = evidence?.filter(file => file.size <= MAX_FILE_SIZE)
+        if (files?.size)
+            await thread.send({ content: 'Evidence:', files: files.map(file => file.url) }).catch(() =>
                 thread.send('I could not attach the evidence from the form, please post it here.'))
+        if (evidence && files.size < evidence.size)
+            await thread.send('Some evidence files were larger than 10 MB and were not attached, please post them here.')
         await interaction.editReply(`Your ticket has been created: ${thread}`)
     }
 }

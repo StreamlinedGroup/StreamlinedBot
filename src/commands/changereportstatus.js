@@ -1,9 +1,10 @@
-const { SlashCommandBuilder, EmbedBuilder, MessageFlags } = require('discord.js');
+const { SlashCommandBuilder, EmbedBuilder, MessageFlags, InteractionContextType } = require('discord.js');
 
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('reportstatus')
         .setDescription('Change the status of a bug report')
+        .setContexts(InteractionContextType.Guild)
         .addStringOption(option =>
 			option.setName('status')
 				.setDescription('The new status of the report')
