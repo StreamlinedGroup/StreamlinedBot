@@ -4,7 +4,7 @@ const { classify } = require('./trainFilter.js')
 
 const FORUM_NAME = 'suggestions'
 const BANNED_ROLE_NAME = 'Suggestions Banned'
-const LOG_CHANNEL_NAME = 'suggestion-logs'
+const LOG_CHANNEL_NAME = 'bot-logs'
 const BAN_DAYS = [null, 7, 30] // strike 1 warns, 2 and 3 ban for this many days, 4+ is permanent
 
 const isSuggestionThread = thread => thread?.parent?.type === ChannelType.GuildForum && thread.parent.name === FORUM_NAME
