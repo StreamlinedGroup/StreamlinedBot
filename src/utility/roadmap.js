@@ -11,6 +11,7 @@ const STOPWORDS = new Set(('a an the and or of for to in on at with by from is a
     'improve improved improvement general system game feature option ability able i we you it this that').split(' '))
 
 const words = text => text.toLowerCase()
+    .replace(/(?<=[a-z])(?=\d)|(?<=\d)(?=[a-z])/g, ' ') // "NS3300" = "NS 3300", "Mat54" = "Mat'54", "DE1" = "DE 1"
     .split(/[^a-z0-9]+/)
     .map(word => word.length > 3 && word.endsWith('s') && !word.endsWith('ss') ? word.slice(0, -1) : word)
     .filter(word => word && !STOPWORDS.has(word))
@@ -32,7 +33,7 @@ exports.parseBoard = board => {
         if (done) continue // checklists of finished cards are mostly town/detail lists that match too eagerly
         for (const checklist of board.checklists.filter(checklist => checklist.idCard === card.id))
             for (const item of checklist.checkItems) {
-                const name = (vehicle ? item.name.split(' - ')[0] : item.name).trim() // "NS 3300 - J15 sounds"
+                const name = (vehicle ? item.name.split(' - ')[0].replace(/^.*:\s*/, '') : item.name).trim() // "NS 3300 - J15 sounds", "Alpha: NBDS118"
                 entries.push({ name, card: card.name, url: card.shortUrl, list, done: item.state === 'complete', vehicle })
             }
     }

@@ -50,6 +50,8 @@ test('vehicles match on any of their names, not on their category card', () => {
     assert.deepStrictEqual(vehicle('Streamlined needs a new train'), []) // "(streamlined)" is a description, not a name
     assert.deepStrictEqual(vehicle('Trains with 30 wagons'), [])
     assert.deepStrictEqual(vehicle('NS 3800 please'), ['NS 3800 (streamlined)'])
+    assert.deepStrictEqual(vehicle('Add the NS3300'), ['NS 3300']) // spacing between letters and numbers doesn't matter
+    assert.deepStrictEqual(vehicle('br50 please'), ['BR 50 (NS 4901-4906)'])
 })
 
 test('matches titles that contain every meaningful word', () => {
