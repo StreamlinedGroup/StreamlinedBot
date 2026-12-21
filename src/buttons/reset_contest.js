@@ -23,8 +23,8 @@ module.exports = {
                 break
             }
         }
-        settingHandler.updateSetting('photocontest', false, interaction.guild.id)
-        settingHandler.updateSetting('voting', false, interaction.guild.id)
+        settingHandler.updateSetting('photocontest', interaction.guild.id, false)
+        settingHandler.updateSetting('voting', interaction.guild.id, false)
         await interaction.editReply('Successfully cleared the photo contest, start a new one with `/managecontest open`')
     }
 };

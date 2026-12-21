@@ -5,7 +5,10 @@
   "main": "Bot.js",
   "scripts": {
     "start": "node Bot.js",
-    "deploy-commands": "node src/deploy-commands.js"
+    "deploy-commands": "node src/deploy-commands.js",
+    "migrate": "knex migrate:latest",
+    "migrate:make": "knex migrate:make",
+    "migrate:rollback": "knex migrate:rollback"
   },
   "author": "Arno",
   "license": "ISC",
@@ -15,8 +18,8 @@
     "discord.js": "^14.24.2",
     "dotenv": "^17.2.3",
     "express": "^5.1.0",
-    "heroku": "^11.15.0",
     "http-proxy-middleware": "^3.0.5",
+    "knex": "^3.3.0",
     "mysql": "^2.18.1"
   },
   "engines": {
@@ -27,5 +30,10 @@
   },
   "devDependencies": {
     "nodemon": "^3.1.10"
+  },
+  "overrides": {
+    "nodemon": {
+      "minimatch": "^11.0.20"
+    }
   }
 }

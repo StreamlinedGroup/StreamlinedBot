@@ -70,7 +70,7 @@ client.on('interactionCreate', async interaction => {
 })
 
 client.on('interactionCreate', async interaction => {
-	if (!interaction.isButton()) return
+	if (!interaction.isButton() && !interaction.isModalSubmit()) return
 
 	const button = interaction.client.buttons.get(interaction.customId);
 	
@@ -82,7 +82,7 @@ client.on('interactionCreate', async interaction => {
 		if (interaction.deferred)
 			await interaction.editReply({ content: 'There was an error while executing this button!' })
 		else if (interaction.replied)
-			await interaction.edit({ content: 'There was an error while executing this button!' })
+			await interaction.followUp({ content: 'There was an error while executing this button!', flags: MessageFlags.Ephemeral })
 		else
 			await interaction.reply({ content: 'There was an error while executing this button!', flags: MessageFlags.Ephemeral })
 		
