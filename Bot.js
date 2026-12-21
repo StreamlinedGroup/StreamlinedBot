@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { Client, Collection, GatewayIntentBits, MessageFlags } = require('discord.js');
 const connection = require('./src/database/connection.js')
+const suggestions = require('./src/utility/suggestions.js')
 require('dotenv').config();
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMessages, GatewayIntentBits.GuildMembers] });
@@ -34,6 +35,9 @@ client.once('clientReady', () => {
     console.log(`Logged in as ${client.user.tag}!`)
 	// Cache all members so guildMemberUpdate has the old role state to compare against
 	client.guilds.cache.forEach(guild => guild.members.fetch().catch(console.error))
+	const liftBans = () => suggestions.liftExpiredBans(client).catch(console.error)
+	liftBans()
+	setInterval(liftBans, 10 * 60 * 1000)
 });
 
 client.on('interactionCreate', async interaction => {
@@ -94,13 +98,28 @@ client.on('messageCreate', async message => {
 	}
 })
 
-client.on('threadCreate', async thread => {
-	if (thread.parent.name == 'suggestions') {
-		const suggestionMessage = await thread.fetchStarterMessage();
-		if (suggestionMessage) {
-			suggestionMessage.react('<:upvote:1074049963123822592>').catch(() => {});
-		}
+client.on('threadCreate', async (thread, newlyCreated) => {
+	if (!newlyCreated || !suggestions.isSuggestionThread(thread)) return
+	try {
+		if (await suggestions.checkThread(thread)) return
+	} catch (error) {
+		console.error('Suggestion check failed:', error)
 	}
+	const suggestionMessage = await thread.fetchStarterMessage().catch(() => null);
+	if (suggestionMessage) {
+		suggestionMessage.react('<:upvote:1074049963123822592>').catch(() => {});
+	}
+});
+
+// Re-check suggestions when the title or the first message is edited, so a harmless post can't be edited into a train request
+client.on('threadUpdate', (oldThread, newThread) => {
+	if (oldThread.name !== newThread.name)
+		suggestions.checkThread(newThread, true).catch(console.error)
+});
+
+client.on('messageUpdate', (oldMessage, newMessage) => {
+	if (newMessage.id === newMessage.channelId) // a forum post's first message shares the thread's id
+		suggestions.checkThread(newMessage.channel, true).catch(console.error)
 });
 
 const PROTECTED_ROLE_NAME = 'Alpha Player'

@@ -5,6 +5,7 @@
   "main": "Bot.js",
   "scripts": {
     "start": "node Bot.js",
+    "test": "node --test",
     "deploy-commands": "node src/deploy-commands.js",
     "migrate": "knex migrate:latest",
     "migrate:make": "knex migrate:make",
