@@ -14,13 +14,12 @@
   "license": "ISC",
   "dependencies": {
     "@discordjs/rest": "^2.6.0",
+    "aws-ssl-profiles": "^1.1.2",
     "discord-api-types": "^0.38.32",
     "discord.js": "^14.24.2",
     "dotenv": "^17.2.3",
-    "express": "^5.1.0",
-    "http-proxy-middleware": "^3.0.5",
     "knex": "^3.3.0",
-    "mysql": "^2.18.1"
+    "mysql2": "^3.27.0"
   },
   "engines": {
     "node": "22.x"

@@ -1,4 +1,5 @@
-const mysql = require('mysql')
+const mysql = require('mysql2')
+const awsCaBundle = require('aws-ssl-profiles')
 const { WebhookClient, EmbedBuilder } = require('discord.js')
 require('dotenv').config();
 
@@ -14,6 +15,7 @@ exports.connect = function() {
         password: process.env.DB_PASS,
         database: process.env.DB_NAME,
         charset: 'utf8mb4', // default is 3-byte utf8, which rejects emoji
+        ssl: awsCaBundle,
     })
 
     module.exports.pool.on('error', function onError(err) {
