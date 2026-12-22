@@ -69,14 +69,19 @@ exports.revokeStrike = async (guild, strike) => {
     await suggestionHandler.revoke(strike.id, guild.id)
     if (!await suggestionHandler.hasActiveBan(strike.user, guild.id))
         await setBanRole(guild, strike.user, false, `Suggestion strike #${strike.id} revoked`)
+    const user = await guild.client.users.fetch(strike.user).catch(() => null)
+    if (user) await dm(user, `One of your suggestion strikes in ${guild.name} was revoked. Use /strikes to see where you stand.`)
 }
 
 exports.liftExpiredBans = async client => {
     for (const strike of await suggestionHandler.expiredBans()) {
         await suggestionHandler.markLifted(strike.id)
         const guild = client.guilds.cache.get(strike.guild)
-        if (guild && !await suggestionHandler.hasActiveBan(strike.user, strike.guild))
+        if (guild && !await suggestionHandler.hasActiveBan(strike.user, strike.guild)) {
             await setBanRole(guild, strike.user, false, 'Suggestion ban expired')
+            const user = await client.users.fetch(strike.user).catch(() => null)
+            if (user) await dm(user, `Your suggestion ban in ${guild.name} has ended, you can post suggestions again.`)
+        }
     }
 }
 
